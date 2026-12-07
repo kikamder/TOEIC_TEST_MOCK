@@ -246,13 +246,14 @@ function renderReviews(){
         if(!visible.length)return '';
         const id=g.qs[0].id;
         const transcript=g.audio?'<div class="paper" lang="en">'+g.audio.map((s,i)=>html((g.p===3?'Speaker '+((i%2)+1)+': ':'')+s)).join('<br>')+'</div>':'';
-        return `<details class="card review"><summary>ข้อ ${visible.map(q=>q.id).join(', ')} · ${partText(g)} · ถูก ${visible.filter(correct).length}/${visible.length}</summary>
+        const allOk=visible.every(q=>correct(q));
+        return `<details class="card review ${allOk?'ok':'bad'}"><summary><span class="tag" aria-hidden="true">${allOk?'✓':'✗'}</span>ข้อ ${visible.map(q=>q.id).join(', ')} · ${partText(g)} · ถูก ${visible.filter(correct).length}/${visible.length}</summary>
         ${context(g)}${makeDoc(g)}${transcript}
         ${g.p<5?`<button data-act="review-audio" data-idx="${id}">ฟังเสียงอีกครั้ง</button><span class="muted" id="review-status-${id}" role="status"></span>`:''}
         ${visible.map(q=>{
             const picked=state.answers[q.id], yours=picked===undefined?'เว้นคำตอบ':letters[picked]+' · '+html(q.o[picked]);
             return `<div class="q"><p lang="en">${q.id}. ${html(q.q)}</p><ol type="A" lang="en">${q.o.map(o=>'<li>'+html(o)+'</li>').join('')}</ol>
-            <div class="answerkey"><div class="${correct(q)?'good right':picked===undefined?'':'wrong miss'}">คำตอบของคุณ · ${yours}</div><div class="good right"><b>เฉลย ${letters[q.a]}</b> · ${html(q.o[q.a])}</div><p>${html(q.why)}</p></div></div>`;
+            <div class="answerkey"><div class="${correct(q)?'good right':picked===undefined?'':'wrong miss'}"><b>${correct(q)?'✓ ถูก':'✗ ผิด'}</b> · คำตอบของคุณ · ${yours}</div><div class="good right"><b>เฉลย ${letters[q.a]}</b> · ${html(q.o[q.a])}</div><p>${html(q.why)}</p></div></div>`;
         }).join('')}</details>`;
     }).join('')||'<p class="card">ไม่มีข้อในตัวกรองนี้</p>';
 }
